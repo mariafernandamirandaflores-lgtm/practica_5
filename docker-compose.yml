@@ -1,0 +1,31 @@
+services:
+  mongodb:
+    image: mongo:6
+    restart: unless-stopped
+    volumes:
+      - mongodb_data:/data/db
+
+  backend:
+    build:
+      context: ./backend/crud-application
+    restart: unless-stopped
+    environment:
+      MONGO_HOST: mongodb
+      MONGO_PORT: 27017
+      MONGO_DATABASE: userdb
+    depends_on:
+      - mongodb
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend/crud-application
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8081:80"
+
+volumes:
+  mongodb_data:
